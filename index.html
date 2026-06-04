@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Список покупок</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body>
+
+  <div id="shopping-list">
+    <h1>{{ header || 'Добро пожаловать' }}</h1>
+
+    <div class="add-item-form">
+      <input 
+        @keyup.enter="saveItem"
+        type="text" 
+        v-model="newItem" 
+        placeholder="Что нужно купить?"
+      >
+      <label>
+        <input type="checkbox" v-model="newItemHighPriority">
+        Высокий приоритет
+      </label>
+      <button @click="saveItem" class="btn btn-primary">
+        Сохранить товар
+      </button>
+    </div>
+
+    <ul>
+      <li v-for="item in items" :key="item.id" :class="{ priority: item.highPriority }">
+        <label :class="{ strikeout: item.purchased }" style="display: flex; align-items: center; width: 100%;">
+          <input type="checkbox" v-model="item.purchased">
+          {{ item.label }}
+        </label>
+        <button class="btn btn-cancel" @click="deleteItem(item.id)">Удалить</button>
+      </li>
+    </ul>
+
+    <p class="counter">Всего товаров в списке: {{ items.length }}</p>
+  </div>
+
+  <script src="https://unpkg.com/vue@3"></script>
+  
+  <script>
+    Vue.createApp({
+      data() {
+        return {
+          header: 'Список покупок',
+          newItem: '',
+          newItemHighPriority: false,
+          items: [     
+            { id: 1, label: '10 праздничных колпаков', purchased: false, highPriority: false },
+            { id: 2, label: '2 настольные игры', purchased: true, highPriority: true },
+            { id: 3, label: '20 стаканчиков', purchased: false, highPriority: false }
+          ]
+        }
+      },
+      methods: {
+        saveItem() {
+          if (this.newItem.trim() === '') return;
+          
+          this.items.push({
+            id: this.items.length + 1, 
+            label: this.newItem,
+            highPriority: this.newItemHighPriority,
+            purchased: false
+          });
+          
+          this.newItem = "";
+          this.newItemHighPriority = false;
+        },
+        deleteItem(id) {
+          this.items = this.items.filter(item => item.id !== id);
+        }
+      }
+    }).mount('#shopping-list')
+  </script>
+</body>
+</html>
